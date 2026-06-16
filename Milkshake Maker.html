@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🥤 Supermarket Milkshake Laboratory 🧪</title>
+    <style>
+        /* 100% 繼承前兩款遊戲的馬卡龍粉嫩卡通風格 */
+        :root {
+            --bg-color: #F0E6FF;       
+            --panel-bg: #FFFFFF;
+            --text-main: #4A3E56;      
+            --border-width: 4px;
+            
+            --color-btn: #FFA8B6;      
+            --color-btn-hover: #FF788E;
+            --color-success: #2ECC71;  
+            --color-error: #FF6B6B;    
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Fredoka One', 'Comic Sans MS', 'Chalkboard SE', 'Arial Black', 'Microsoft JhengHei', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .game-title {
+            font-size: 2.8rem;
+            text-align: center;
+            margin-bottom: 25px;
+            color: #6D214F;
+            font-weight: 900;
+            text-shadow: 
+                3px 3px 0px #FFF, 
+                -3px -3px 0px #FFF, 
+                3px -3px 0px #FFF, 
+                -3px 3px 0px #FFF,
+                6px 6px 0px var(--text-main);
+        }
+
+        .game-container {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 25px;
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        .cartoon-panel {
+            background: var(--panel-bg);
+            border: var(--border-width) solid var(--text-main);
+            border-radius: 24px;
+            box-shadow: 6px 6px 0px var(--text-main);
+            padding: 25px;
+            position: relative;
+        }
+
+        .panel-title {
+            background: #6D214F;
+            color: white;
+            border: 3px solid var(--text-main);
+            padding: 4px 18px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            position: absolute;
+            top: -18px;
+            left: 20px;
+            box-shadow: 3px 3px 0px var(--text-main);
+        }
+
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .dialogue-box {
+            margin-top: 5px;
+            background: #FFF9E6;
+            border-radius: 16px;
+            padding: 20px;
+            border: 3px dashed var(--text-main);
+        }
+
+        .sentence-row {
+            display: block;
+            width: 100%;
+            font-size: 1.6rem;
+            font-weight: bold;
+            white-space: nowrap; 
+            margin-bottom: 15px;
+        }
+        .sentence-row:last-child { margin-bottom: 0; }
+
+        .role-tag {
+            display: inline-block;
+            background: #FFD166;
+            border: 2px solid var(--text-main);
+            padding: 2px 14px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            box-shadow: 2px 2px 0px var(--text-main);
+            margin-right: 12px;
+            vertical-align: middle;
+        }
+        .role-tag.student { background: #06D6A0; color: white; }
+
+        .sentence-text {
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .blank {
+            border-bottom: 4px solid var(--text-main);
+            min-width: 90px;
+            text-align: center;
+            color: #FF788E;
+            display: inline-block;
+            font-size: 1.9rem;
+            font-weight: 900;
+            padding: 0 10px;
+            line-height: 1.2;
+        }
+
+        .market-shelf {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            background: #FDF1E3; 
+            border-radius: 16px;
+            padding: 25px 15px 15px 15px;
+            margin-top: 5px;
+            border: 3px solid #D6A2E8;
+        }
+
+        .shelf-item {
+            background: white;
+            border: 3px solid var(--text-main);
+            border-radius: 20px;
+            padding: 15px 5px;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            box-shadow: 4px 4px 0px var(--text-main);
+            transition: transform 0.1s;
+        }
+
+        .shelf-item:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px var(--text-main);
+        }
+
+        .shelf-item .icon {
+            font-size: 3.2rem;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .shelf-item .label {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .badge {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: var(--color-btn-hover);
+            border: 2px solid var(--text-main);
+            color: white;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: bold;
+            box-shadow: 2px 2px 0px var(--text-main);
+            display: none;
+        }
+
+        /* 右側果汁機台 */
+        .kitchen-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .blender-station {
+            position: relative;
+            width: 220px;
+            height: 320px;
+            margin-top: 25px;
+        }
+
+        .blender-jar {
+            width: 160px;
+            height: 210px;
+            border: var(--border-width) solid var(--text-main);
+            background: rgba(255, 255, 255, 0.4);
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        .blender-jar::after {
+            content: "";
+            position: absolute;
+            right: -25px;
+            top: 40px;
+            width: 35px;
+            height: 90px;
+            border: var(--border-width) solid var(--text-main);
+            border-left: none;
+            border-radius: 0 16px 16px 0;
+        }
+
+        .blender-lid {
+            width: 120px;
+            height: 18px;
+            background: #FF788E;
+            border: var(--border-width) solid var(--text-main);
+            border-radius: 8px 8px 0 0;
+            margin: 0 auto;
+            position: relative;
+            z-index: 3;
+        }
+
+        .blender-base {
+            width: 190px;
+            height: 75px;
+            background: #82CCDD;
+            border: var(--border-width) solid var(--text-main);
+            border-radius: 20px;
+            position: absolute;
+            bottom: 10px;
+            left: 15px;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .blender-switch {
+            width: 26px;
+            height: 26px;
+            background: #FFF;
+            border: 3px solid var(--text-main);
+            border-radius: 50%;
+            box-shadow: 0px 3px 0px var(--text-main);
+        }
+
+        /* 水果與基礎液體容器 */
+        .blender-liquid {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-wrap: wrap-reverse;
+            justify-content: center;
+            align-content: flex-start;
+            padding: 5px;
+        }
+
+        /* 預設的液體與冰塊層 */
+        .default-base-layer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 75px;
+            background: linear-gradient(to top, #BAE6FD 0%, #FFFDEB 80%);
+            border-top: 3px dashed rgba(74, 62, 86, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            letter-spacing: 2px;
+            user-select: none;
+            z-index: 1;
+        }
+
+        .item-particle {
+            font-size: 1.6rem;
+            margin: 2px;
+            display: inline-block;
+            z-index: 5;
+            animation: drop 0.2s ease-out forwards;
+        }
+
+        @keyframes drop {
+            0% { transform: translateY(-100px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        .is-shaking { animation: cartoon-shake 0.1s infinite alternate; }
+        @keyframes cartoon-shake {
+            0% { transform: translate(3px, 1px) rotate(0.5deg); }
+            100% { transform: translate(-3px, -1px) rotate(-0.5deg); }
+        }
+
+        .is-vortex { animation: wave 0.3s infinite linear; }
+        @keyframes wave {
+            0% { transform: scaleY(1) skewX(-4deg); background: #FFD166 !important; opacity:0.9;}
+            50% { transform: scaleY(0.95) skewX(4deg); background: #FFA8B6 !important; opacity:0.9;}
+            100% { transform: scaleY(1) skewX(-4deg); background: #78E08F !important; opacity:0.9;}
+        }
+
+        .big-btn {
+            width: 100%;
+            background: var(--color-btn);
+            border: var(--border-width) solid var(--text-main);
+            border-radius: 40px;
+            padding: 14px;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--text-main);
+            cursor: pointer;
+            box-shadow: 0px 6px 0px var(--text-main);
+            transition: all 0.1s;
+            margin-top: 15px;
+        }
+
+        .big-btn:hover { background: var(--color-btn-hover); }
+        .big-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0px 2px 0px var(--text-main);
+        }
+
+        .sm-btn {
+            background: #FFF;
+            border: 2px solid var(--text-main);
+            border-radius: 12px;
+            padding: 6px 16px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        /* 全螢幕大屏覆蓋層 */
+        .fullscreen-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none; 
+            transition: opacity 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .fullscreen-overlay.show { opacity: 1; pointer-events: auto; }
+
+        /* 成功大滿貫大屏 */
+        .overlay-success {
+            background: rgba(255, 255, 255, 0.98);
+        }
+        /* 失敗極簡爆炸大屏 */
+        .overlay-failed {
+            background: rgba(40, 30, 50, 0.96);
+        }
+
+        .giant-title {
+            font-size: 4rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        .overlay-success .giant-title {
+            color: #FF4757;
+            text-shadow: 4px 4px 0px #FFF, -4px -4px 0px #FFF, 4px -4px 0px #FFF, -4px 4px 0px #FFF, 7px 7px 0px #FFD166;
+            animation: popBounce 0.6s ease-out forwards;
+        }
+        .overlay-failed .giant-title {
+            color: var(--color-error);
+            text-shadow: 3px 3px 0px #000;
+        }
+
+        @keyframes popBounce {
+            0% { transform: scale(0.3); opacity: 0; }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* 飲料名稱面版，加入點擊效果與指標小手手 */
+        .drink-name-display {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #6D214F;
+            background: #FFF3F5;
+            padding: 20px 40px;
+            border-radius: 30px;
+            border: 5px solid var(--text-main);
+            box-shadow: 8px 8px 0px var(--text-main);
+            margin: 25px 0;
+            display: inline-block;
+            cursor: pointer; 
+            user-select: none;
+            transition: transform 0.1s, box-shadow 0.1s;
+            position: relative;
+            z-index: 250;
+        }
+
+        .drink-name-display:hover {
+            transform: scale(1.03);
+            background: #FFE3E7;
+        }
+        .drink-name-display:active {
+            transform: scale(0.98) translate(4px, 4px);
+            box-shadow: 4px 4px 0px var(--text-main);
+        }
+
+        /* 彩帶動態容器 */
+        .confetti-container {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .confetti {
+            position: absolute;
+            width: 12px;
+            height: 25px;
+            opacity: 0.85;
+            border-radius: 3px;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-50px) rotate(0deg); }
+            100% { transform: translateY(105vh) rotate(720deg); }
+        }
+
+        /* 彈出對話框 */
+        .pop-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(74, 62, 86, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+        .pop-modal.show { opacity: 1; pointer-events: auto; }
+        .modal-body {
+            background: white;
+            border: var(--border-width) solid var(--text-main);
+            border-radius: 24px;
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 6px 6px 0px var(--text-main);
+        }
+        
+        .modal-body input {
+            width: 90%;
+            padding: 12px;
+            font-size: 2.2rem;
+            font-weight: bold;
+            border: 4px solid var(--text-main);
+            border-radius: 16px;
+            text-align: center;
+            outline: none;
+            background: #FFFDEB;
+            margin: 20px 0;
+        }
+
+        .modal-body input::placeholder {
+            color: #B2BEC3;
+            font-size: 1.1rem;
+            font-weight: normal;
+        }
+
+        .modal-btn-group { display: flex; gap: 12px; justify-content: center; }
+        .m-btn {
+            border: 2px solid var(--text-main);
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 2px 2px 0px var(--text-main);
+        }
+        .m-btn.ok { background: #FFD166; }
+        .m-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0px var(--text-main); }
+    </style>
+</head>
+<body>
+
+    <div class="game-title">🥤 Supermarket Milkshake Laboratory 🧪</div>
+
+    <div class="game-container">
+        
+        <div class="left-column">
+            
+            <div class="cartoon-panel">
+                <div class="panel-title">💬 Sentence Guide</div>
+                <div class="dialogue-box">
+                    <div class="sentence-row">
+                        <span class="role-tag">👩‍🏫 Teacher</span>
+                        <div class="sentence-text">"How many <span class="blank" id="say-q-fruit">_______</span> do you need?"</div>
+                    </div>
+                    <div class="sentence-row" style="margin-top: 15px;">
+                        <span class="role-tag student">🧑‍🎓 Student</span>
+                        <div class="sentence-text">"I need <span class="blank" id="say-a-qty">____</span> <span class="blank" id="say-a-fruit">______</span>."</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cartoon-panel">
+                <div class="panel-title">🛒 Supermarket Shelves</div>
+                <div class="market-shelf">
+                    
+                    <div class="shelf-item" onclick="clickItem('grape', '🍇')">
+                        <div class="badge" id="b-grape">0</div>
+                        <span class="icon">🍇</span>
+                        <span class="label">Grape</span>
+                    </div>
+
+                    <div class="shelf-item" onclick="clickItem('apple', '🍎')">
+                        <div class="badge" id="b-apple">0</div>
+                        <span class="icon">🍎</span>
+                        <span class="label">Apple</span>
+                    </div>
+
+                    <div class="shelf-item" onclick="clickItem('orange', '🍊')">
+                        <div class="badge" id="b-orange">0</div>
+                        <span class="icon">🍊</span>
+                        <span class="label">Orange</span>
+                    </div>
+
+                    <div class="shelf-item" onclick="clickItem('pineapple', '🍍')">
+                        <div class="badge" id="b-pineapple">0</div>
+                        <span class="icon">🍍</span>
+                        <span class="label">Pineapple</span>
+                    </div>
+
+                    <div class="shelf-item" onclick="clickItem('banana', '🍌')">
+                        <div class="badge" id="b-banana">0</div>
+                        <span class="icon">🍌</span>
+                        <span class="label">Banana</span>
+                    </div>
+
+                    <div class="shelf-item" onclick="clickItem('papaya', '🥭')">
+                        <div class="badge" id="b-papaya">0</div>
+                        <span class="icon">🥭</span>
+                        <span class="label">Papaya</span>
+                    </div>
+
+                    <div class="shelf-item" onclick="clickItem('guava', '🍏')">
+                        <div class="badge" id="b-guava">0</div>
+                        <span class="icon">🍏</span>
+                        <span class="label">Guava</span>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="cartoon-panel kitchen-panel">
+            <div class="panel-title">🧪 Blender</div>
+            
+            <div class="blender-station" id="machine-body">
+                <div class="blender-lid"></div>
+                <div class="blender-jar" id="jar-body">
+                    <div class="default-base-layer" id="base-layer">💧🧊🥛🧊💧</div>
+                    <div class="blender-liquid" id="liquid-mix">
+                        </div>
+                </div>
+                <div class="blender-base">
+                    <div class="blender-switch"></div>
+                </div>
+            </div>
+
+            <div style="width: 100%;">
+                <button class="big-btn" onclick="startBlending()">⚡ BLEND IT! ⚡</button>
+                <center><button class="sm-btn" onclick="resetBlender()">Empty Blender</button></center>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="fullscreen-overlay overlay-success" id="screen-success">
+        <div class="confetti-container" id="confetti-box"></div>
+        <div style="font-size: 6rem;">🎉🥳✨</div>
+        <div class="giant-title">CONGRATULATIONS!</div>
+        <div style="font-size: 1.3rem; font-weight: bold; color: #4A3E56;">You successfully made a delicious drink! (Click name to continue):</div>
+        
+        <div class="drink-name-display" id="success-drink-name" onclick="handleTryAgain('success')" title="Click to make another one!">Drink Name</div>
+        
+        <button class="big-btn" style="max-width: 380px; font-size: 1.4rem; background: #FFD166; position: relative; z-index: 250;" onclick="handleTryAgain('success')">Make Another One! 🥤</button>
+    </div>
+
+    <div class="fullscreen-overlay overlay-failed" id="screen-failed">
+        <div style="font-size: 7rem;">💥🤢💥</div>
+        <div class="giant-title">BOOM! FAILED!</div>
+        <div style="font-size: 1.6rem; color: #FFB8B8; font-weight: bold; margin-bottom: 30px;">
+            The fruit ratio is wrong! The blender exploded!
+        </div>
+        <button class="big-btn" style="max-width: 300px; font-size: 1.3rem; background: #FF6B6B; color:white; border-color:#FFF; position: relative; z-index: 250;" onclick="handleTryAgain('failed')">Try Again</button>
+    </div>
+
+    <div class="pop-modal" id="modal-box">
+        <div class="modal-body">
+            <div id="modal-q" style="font-weight: bold; font-size: 1.3rem; color: #6D214F;">How many do you need?</div>
+            <input type="number" id="modal-input" min="1" max="50" placeholder="Type a number (e.g. 5)">
+            <div class="modal-btn-group">
+                <button class="m-btn ok" onclick="confirmQuantity()">Put in Blender</button>
+                <button class="m-btn" style="background:#DDD;" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 6 大完美配方表
+        const recipes = [
+            {
+                name: "🍇 Purple Grape Delight 🍇",
+                target: { grape:"15", apple:"1", orange:"1", pineapple:"", banana:"", papaya:"", guava:"" }
+            },
+            {
+                name: "👑 Golden Bliss Smoothie 👑",
+                target: { grape:"", apple:"2", orange:"2", pineapple:"3", banana:"1", papaya:"", guava:"" }
+            },
+            {
+                name: "🏝️ Island Breeze Smoothie 🏝️",
+                target: { grape:"", apple:"", orange:"1", pineapple:"", banana:"2", papaya:"2", guava:"" }
+            },
+            {
+                name: "☀️ Sunshine Boost Smoothie ☀️",
+                target: { grape:"", apple:"2", orange:"1", pineapple:"", banana:"2", papaya:"", guava:"2" }
+            },
+            {
+                name: "🌺 Tropical Harmony Smoothie 🌺",
+                target: { grape:"", apple:"2", orange:"1", pineapple:"", banana:"", papaya:"", guava:"2" }
+            },
+            {
+                name: "🍃 Fresh Breeze Smoothie 🍃",
+                target: { grape:"5", apple:"", orange:"", pineapple:"", banana:"", papaya:"", guava:"2" }
+            }
+        ];
+
+        let studentInputs = { grape: "", apple: "", orange: "", pineapple: "", banana: "", papaya: "", guava: "" };
+
+        let activeKey = '';
+        let activeEmoji = '';
+
+        let audioCtx;
+        function initAudio() {
+            if(!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSuccessSound() {
+            initAudio();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(523.25, now); 
+            osc.frequency.setValueAtTime(659.25, now + 0.1); 
+            osc.frequency.setValueAtTime(783.99, now + 0.2); 
+            osc.frequency.setValueAtTime(1046.50, now + 0.3); 
+            gain.gain.setValueAtTime(0.5, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.6);
+        }
+
+        function playExplosionSound() {
+            initAudio();
+            const now = audioCtx.currentTime;
+            const duration = 0.8; 
+
+            const bufferSize = audioCtx.sampleRate * duration;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+
+            const subOsc = audioCtx.createOscillator();
+            subOsc.type = 'sawtooth'; 
+            subOsc.frequency.setValueAtTime(200, now);
+            subOsc.frequency.linearRampToValueAtTime(20, now + duration);
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(1400, now);
+            filter.frequency.exponentialRampToValueAtTime(10, now + duration);
+
+            const mainGain = audioCtx.createGain();
+            mainGain.gain.setValueAtTime(3.0, now); 
+            mainGain.gain.linearRampToValueAtTime(0.01, now + duration);
+
+            noise.connect(filter);
+            subOsc.connect(filter);
+            filter.connect(mainGain);
+            mainGain.connect(audioCtx.destination);
+
+            noise.start(now);
+            subOsc.start(now);
+            noise.stop(now + duration);
+            subOsc.stop(now + duration);
+        }
+
+        // 英文單複數動態轉換小幫手
+        function getFruitWord(base, quantityString) {
+            let num = parseInt(quantityString);
+            if (isNaN(num)) return base + "s"; 
+            
+            if (num === 1) {
+                return base; 
+            } else {
+                return base + "s"; 
+            }
+        }
+
+        function clickItem(key, emoji) {
+            initAudio();
+
+            activeKey = key;
+            activeEmoji = emoji;
+
+            let pluralWord = key + "s"; 
+
+            document.getElementById('say-q-fruit').innerText = pluralWord;
+            document.getElementById('say-a-fruit').innerText = '______';
+            document.getElementById('say-a-qty').innerText = "____";
+
+            document.getElementById('modal-q').innerText = `How many ${pluralWord} do you need?`;
+            document.getElementById('modal-input').value = '';
+            document.getElementById('modal-box').classList.add('show');
+            setTimeout(() => document.getElementById('modal-input').focus(), 150);
+        }
+
+        document.getElementById('modal-input').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                confirmQuantity();
+            }
+        });
+
+        function closeModal() {
+            document.getElementById('modal-box').classList.remove('show');
+        }
+
+        function confirmQuantity() {
+            let val = document.getElementById('modal-input').value.trim();
+            if(!val) { closeModal(); return; }
+
+            studentInputs[activeKey] = val;
+            
+            document.getElementById('say-a-qty').innerText = val;
+            document.getElementById('say-a-fruit').innerText = getFruitWord(activeKey, val);
+
+            let badge = document.getElementById(`b-${activeKey}`);
+            badge.innerText = val;
+            badge.style.display = 'flex';
+
+            let parsed = parseInt(val);
+            let dropCount = isNaN(parsed) ? 1 : Math.min(parsed, 15);
+
+            const fluid = document.getElementById('liquid-mix');
+            for(let i=0; i<dropCount; i++) {
+                setTimeout(() => {
+                    let p = document.createElement('span');
+                    p.className = 'item-particle';
+                    p.innerText = activeEmoji;
+                    fluid.appendChild(p);
+                }, i * 35);
+            }
+
+            closeModal();
+        }
+
+        function createConfetti() {
+            const box = document.getElementById('confetti-box');
+            box.innerHTML = '';
+            const colors = ['#FFD166', '#FF6B6B', '#4AD3B1', '#2ECC71', '#54a0ff', '#9b59b6', '#FF788E'];
+            for (let i = 0; i < 120; i++) {
+                let div = document.createElement('div');
+                div.className = 'confetti';
+                div.style.left = Math.random() * 100 + 'vw';
+                div.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                div.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                div.style.animationDelay = (Math.random() * 2) + 's';
+                box.appendChild(div);
+            }
+        }
+
+        function startBlending() {
+            let empty = true;
+            Object.keys(studentInputs).forEach(k => { if(studentInputs[k]) empty = false; });
+            if(empty) { alert("Please put some fruits into the blender first!"); return; }
+
+            const machine = document.getElementById('machine-body');
+            const jar = document.getElementById('jar-body');
+            const baseLayer = document.getElementById('base-layer');
+            
+            machine.classList.add('is-shaking');
+            jar.classList.add('is-vortex');
+            baseLayer.style.display = 'none'; 
+
+            setTimeout(() => {
+                machine.classList.remove('is-shaking');
+                jar.classList.remove('is-vortex');
+
+                let matchedRecipeName = "";
+                for (let recipe of recipes) {
+                    let match = true;
+                    for (let key of Object.keys(studentInputs)) {
+                        if (studentInputs[key] !== recipe.target[key]) {
+                            match = false;
+                            break;
+                        }
+                    }
+                    if (match) {
+                        matchedRecipeName = recipe.name;
+                        break;
+                    }
+                }
+
+                if(matchedRecipeName !== "") {
+                    playSuccessSound();
+                    createConfetti();
+                    document.getElementById('success-drink-name').innerText = matchedRecipeName;
+                    document.getElementById('screen-success').classList.add('show');
+                } else {
+                    playExplosionSound();
+                    document.getElementById('screen-failed').classList.add('show');
+                }
+            }, 2000); 
+        }
+
+        function handleTryAgain(type) {
+            if(type === 'success') {
+                document.getElementById('screen-success').classList.remove('show');
+                document.getElementById('confetti-box').innerHTML = ''; 
+            } else {
+                document.getElementById('screen-failed').classList.remove('show');
+            }
+            resetBlender();
+        }
+
+        function resetBlender() {
+            studentInputs = { grape: "", apple: "", orange: "", pineapple: "", banana: "", papaya: "", guava: "" };
+            
+            const fluid = document.getElementById('liquid-mix');
+            fluid.innerHTML = '';
+            
+            document.getElementById('jar-body').style.background = "rgba(255, 255, 255, 0.4)";
+            document.getElementById('base-layer').style.display = 'flex';
+
+            document.querySelectorAll('.badge').forEach(b => {
+                b.innerText = '0';
+                b.style.display = 'none';
+            });
+
+            document.getElementById('say-q-fruit').innerText = '_______';
+            document.getElementById('say-a-fruit').innerText = '______';
+            document.getElementById('say-a-qty').innerText = '____';
+        }
+    </script>
+</body>
+</html>
